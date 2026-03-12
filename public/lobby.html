@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RoomRush - Lobby</title>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+        background: linear-gradient(135deg, #1a2a3a 0%, #0f1724 100%);
+        color: #e6eef8;
+        min-height: 100vh;
+      }
+
+      .header {
+        background: rgba(0, 0, 0, 0.3);
+        padding: 20px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .header h1 { font-size: 28px; font-weight: 700; }
+      .player-info {
+        text-align: right;
+        font-size: 14px;
+      }
+      .player-name { font-weight: 600; color: #9bdcff; }
+      .btn-logout {
+        margin-top: 5px;
+        padding: 6px 12px;
+        background: #3a4a5a;
+        border: none;
+        border-radius: 4px;
+        color: #e6eef8;
+        cursor: pointer;
+        font-size: 12px;
+      }
+      .btn-logout:hover { background: #4a5a6a; }
+
+      .container {
+        display: grid;
+        grid-template-columns: 1fr 2fr 1fr;
+        max-width: 1400px;
+        margin: 0 auto;
+        gap: 20px;
+        padding: 20px;
+        height: calc(100vh - 100px);
+      }
+
+      .panel {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 8px;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      .panel h2 {
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 15px;
+        color: #9bdcff;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+
+      /* Left panel: Game selection */
+      #gameList {
+        flex: 1;
+        overflow-y: auto;
+      }
+
+      .game-item {
+        padding: 10px;
+        margin-bottom: 8px;
+        background: rgba(58, 95, 125, 0.3);
+        border: 1px solid rgba(155, 220, 255, 0.2);
+        border-radius: 4px;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      .game-item:hover { background: rgba(58, 95, 125, 0.5); border-color: rgba(155, 220, 255, 0.5); }
+      .game-item.selected { background: rgba(58, 95, 125, 0.8); border-color: #9bdcff; }
+
+      /* Center panel: Room browser */
+      .room-controls {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-bottom: 15px;
+      }
+      .btn-primary {
+        padding: 10px 16px;
+        background: #3a5f7d;
+        border: none;
+        border-radius: 4px;
+        color: #e6eef8;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 500;
+      }
+      .btn-primary:hover { background: #4a6f8d; }
+      .btn-primary:active { transform: scale(0.98); }
+
+      #roomList {
+        flex: 1;
+        overflow-y: auto;
+      }
+
+      .room-card {
+        padding: 12px;
+        margin-bottom: 10px;
+        background: rgba(58, 95, 125, 0.2);
+        border: 1px solid rgba(155, 220, 255, 0.1);
+        border-radius: 4px;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      .room-card:hover { background: rgba(58, 95, 125, 0.4); border-color: rgba(155, 220, 255, 0.3); }
+      .room-card.full { opacity: 0.5; cursor: not-allowed; }
+
+      .room-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: start;
+        margin-bottom: 6px;
+      }
+      .room-title {
+        font-weight: 600;
+        color: #9bdcff;
+      }
+      .room-players {
+        font-size: 12px;
+        color: #aaa;
+      }
+      .room-code {
+        font-family: monospace;
+        font-size: 12px;
+        color: #6dd5a0;
+        margin-top: 6px;
+      }
+
+      .room-full-badge {
+        margin-top: 8px;
+        padding: 6px;
+        background: rgba(255, 107, 107, 0.2);
+        color: #ff6b6b;
+        border-radius: 4px;
+        font-size: 12px;
+        font-weight: 600;
+        text-align: center;
+      }
+
+      .empty-message {
+        text-align: center;
+        color: #6a7a8a;
+        padding: 20px;
+      }
+
+      /* Right panel: Online players */
+      #playerList {
+        flex: 1;
+        overflow-y: auto;
+      }
+
+      .player-item {
+        padding: 8px;
+        margin-bottom: 6px;
+        background: rgba(109, 213, 160, 0.1);
+        border-left: 3px solid #6dd5a0;
+        border-radius: 2px;
+        font-size: 14px;
+      }
+
+      .stats-mini {
+        font-size: 12px;
+        color: #aaa;
+        margin-top: 2px;
+      }
+
+      /* Modal */
+      .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        backdrop-filter: blur(4px);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .modal.active {
+        display: flex;
+      }
+
+      .modal-content {
+        background: #1a2a3a;
+        padding: 30px;
+        border-radius: 8px;
+        max-width: 500px;
+        width: 90%;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .modal h3 {
+        margin-bottom: 20px;
+        color: #9bdcff;
+      }
+
+      .form-group {
+        margin-bottom: 15px;
+      }
+
+      .form-group label {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #aaa;
+      }
+
+      .form-group input,
+      .form-group select {
+        width: 100%;
+        padding: 10px;
+        background: #0f1724;
+        border: 1px solid rgba(155, 220, 255, 0.2);
+        border-radius: 4px;
+        color: #e6eef8;
+        font-size: 14px;
+      }
+
+      .form-group input:focus,
+      .form-group select:focus {
+        outline: none;
+        border-color: #9bdcff;
+      }
+
+      .modal-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-top: 20px;
+      }
+
+      .btn-cancel {
+        padding: 10px 16px;
+        background: #3a4a5a;
+        border: none;
+        border-radius: 4px;
+        color: #e6eef8;
+        cursor: pointer;
+      }
+      .btn-cancel:hover { background: #4a5a6a; }
+
+      .status-message {
+        padding: 12px;
+        margin-bottom: 10px;
+        border-radius: 4px;
+        font-size: 13px;
+      }
+      .status-error { background: rgba(255, 107, 107, 0.1); color: #ff6b6b; border: 1px solid rgba(255, 107, 107, 0.3); }
+      .status-success { background: rgba(109, 213, 160, 0.1); color: #6dd5a0; border: 1px solid rgba(109, 213, 160, 0.3); }
+      .status-info { background: rgba(155, 220, 255, 0.1); color: #9bdcff; border: 1px solid rgba(155, 220, 255, 0.3); }
+
+      @media (max-width: 1024px) {
+        .container { grid-template-columns: 1fr; }
+        .panel { max-height: 50vh; }
+      }
+
+      /* Scrollbar styling */
+      ::-webkit-scrollbar { width: 8px; }
+      ::-webkit-scrollbar-track { background: transparent; }
+      ::-webkit-scrollbar-thumb { background: rgba(155, 220, 255, 0.3); border-radius: 4px; }
+      ::-webkit-scrollbar-thumb:hover { background: rgba(155, 220, 255, 0.5); }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <h1>🎮 RoomRush</h1>
+      <div class="player-info">
+        <div class="player-name" id="playerName">Loading...</div>
+        <button class="btn-logout" onclick="logout()">Logout</button>
+      </div>
+    </div>
+
+    <div class="container">
+      <!-- Left: Available Games -->
+      <div class="panel">
+        <h2>Games</h2>
+        <div id="gameList"></div>
+      </div>
+
+      <!-- Center: Room Browser -->
+      <div class="panel">
+        <h2>Available Rooms</h2>
+        <div class="room-controls">
+          <button class="btn-primary" onclick="openCreateRoomModal()">✛ Create Room</button>
+          <button class="btn-primary" onclick="refreshRooms()">🔄 Refresh</button>
+        </div>
+        <div id="roomList"></div>
+      </div>
+
+      <!-- Right: Online Players -->
+      <div class="panel">
+        <h2>Online Players</h2>
+        <div id="playerList"></div>
+      </div>
+    </div>
+
+    <!-- Create Room Modal -->
+    <div id="createRoomModal" class="modal">
+      <div class="modal-content">
+        <h3>Create New Room</h3>
+        <form onsubmit="createRoom(event)">
+          <div class="form-group">
+            <label>Room Name</label>
+            <input type="text" id="roomName" placeholder="Enter room name..." maxlength="50" required />
+          </div>
+
+          <div class="form-group">
+            <label>Game</label>
+            <select id="createGameSelect" required>
+              <option value="">Select a game...</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Max Players</label>
+            <input type="number" id="maxPlayers" min="2" max="8" value="2" required />
+          </div>
+
+          <div class="form-group">
+            <label>
+              <input type="checkbox" id="isPrivate" />
+              <span style="margin-left: 8px; color: #aaa;">Make this room Private</span>
+            </label>
+            <div style="font-size: 12px; color: #666; margin-top: 5px;">
+              Public: Anyone can see and join this room
+              <br/>
+              Private: Only invited players via room code
+            </div>
+          </div>
+
+          <div id="createModalStatus"></div>
+
+          <div class="modal-actions">
+            <button type="button" class="btn-cancel" onclick="closeCreateRoomModal()">Cancel</button>
+            <button type="submit" class="btn-primary">Create</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      let currentToken = null;
+      let currentPlayerId = null;
+      let selectedGame = null;
+
+      // Initialize
+      async function init() {
+        try {
+          const authData = localStorage.getItem('roomrush_auth');
+          if (!authData) {
+            window.location.href = '/index.html';
+            return;
+          }
+
+          const { token, id } = JSON.parse(authData);
+          currentToken = token;
+          currentPlayerId = id;
+          
+          // Load player data
+          const res = await fetch(`/api/players/${id}`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+          });
+          
+          if (res.ok) {
+            const playerData = await res.json();
+            document.getElementById('playerName').textContent = playerData.nickname;
+          }
+
+          await loadGames();
+          await refreshRooms();
+
+          // Setup listener for room updates
+          setInterval(refreshRooms, 3000);
+        } catch (err) {
+          console.error('Init error:', err);
+          alert('Failed to initialize: ' + err.message);
+          window.location.href = '/index.html';
+        }
+      }
+
+      async function loadGames() {
+        try {
+          const res = await fetch('/api/rooms/games');
+          const data = await res.json();
+          const gameList = document.getElementById('gameList');
+          const createSelect = document.getElementById('createGameSelect');
+
+          gameList.innerHTML = data.games
+            .map(
+              (game) => `
+            <div class="game-item" onclick="selectGame('${game}')">${game}</div>
+          `
+            )
+            .join('');
+
+          createSelect.innerHTML =
+            '<option value="">Select a game...</option>' +
+            data.games.map((g) => `<option value="${g}">${g}</option>`).join('');
+        } catch (err) {
+          console.error('Load games error:', err);
+        }
+      }
+
+      async function refreshRooms() {
+        try {
+          const res = await fetch('/api/rooms');
+          const data = await res.json();
+          const roomList = document.getElementById('roomList');
+
+          if (data.rooms.length === 0) {
+            roomList.innerHTML = '<div class="empty-message">🏜️ No rooms available. Create one!</div>';
+            return;
+          }
+
+          roomList.innerHTML = data.rooms
+            .map(
+              (room) => `
+            <div class="room-card ${room.currentPlayers >= room.maxPlayers ? 'full' : ''}" 
+                 onclick="${room.currentPlayers >= room.maxPlayers ? '' : `joinRoom('${room._id}')`}">
+              <div class="room-header">
+                <span class="room-title">${room.name || room.gameName}</span>
+                <span class="room-players">${room.currentPlayers}/${room.maxPlayers}</span>
+              </div>
+              <div class="room-code">🎮 ${room.gameName}</div>
+              ${room.currentPlayers >= room.maxPlayers ? '<div class="room-full-badge">🔒 FULL</div>' : ''}
+            </div>
+          `
+            )
+            .join('');
+        } catch (err) {
+          console.error('Refresh rooms error:', err);
+        }
+      }
+
+      window.selectGame = function (gameName) {
+        selectedGame = gameName;
+        document.querySelectorAll('.game-item').forEach((el) => el.classList.remove('selected'));
+        event.target.classList.add('selected');
+      };
+
+      window.openCreateRoomModal = function () {
+        document.getElementById('createRoomModal').classList.add('active');
+      };
+
+      window.closeCreateRoomModal = function () {
+        document.getElementById('createRoomModal').classList.remove('active');
+        document.getElementById('createModalStatus').innerHTML = '';
+      };
+
+      window.createRoom = async function (e) {
+        e.preventDefault();
+        const roomName = document.getElementById('roomName').value.trim();
+        const game = document.getElementById('createGameSelect').value;
+        const maxPlayers = parseInt(document.getElementById('maxPlayers').value);
+        const isPrivate = document.getElementById('isPrivate').checked;
+        const status = document.getElementById('createModalStatus');
+
+        if (!roomName) {
+          status.innerHTML = '<div class="status-message status-error">Please enter a room name</div>';
+          return;
+        }
+
+        if (!game) {
+          status.innerHTML = '<div class="status-message status-error">Please select a game</div>';
+          return;
+        }
+
+        status.innerHTML = '<div class="status-message status-info">Creating room...</div>';
+
+        try {
+          const res = await fetch('/api/rooms', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${currentToken}`
+            },
+            body: JSON.stringify({ 
+              name: roomName, 
+              gameName: game, 
+              maxPlayers,
+              isPrivate 
+            })
+          });
+
+          if (!res.ok) throw new Error('Failed to create room');
+
+          const data = await res.json();
+          let message = `✅ Room created!`;
+          if (data.room.isPrivate) {
+            message += `<br/>Code: <strong style="font-family: monospace; font-size: 16px; color: #6dd5a0;">${data.room.code}</strong><br/>Share this code with players`;
+          } else {
+            message += `<br/>Room is public. Players can join directly.`;
+          }
+          status.innerHTML = `<div class="status-message status-success">${message}</div>`;
+          status.innerHTML += '<div style="margin-top: 10px; color: #999; font-size: 12px;">Joining now...</div>';
+
+          setTimeout(() => {
+            // Navigate to game screen
+            window.location.href = `/game.html?roomId=${data.room._id}`;
+          }, 2000);
+        } catch (err) {
+          status.innerHTML = `<div class="status-message status-error">❌ ${err.message}</div>`;
+        }
+      };
+
+      window.joinRoom = async function (roomId) {
+        try {
+          const res = await fetch(`/api/rooms/${roomId}/join`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${currentToken}`
+            }
+          });
+
+          const data = await res.json();
+          
+          if (!res.ok) {
+            // If already in room, just navigate to game
+            if (data.error && data.error.includes('already in room')) {
+              window.location.href = `/game.html?roomId=${roomId}`;
+              return;
+            }
+            throw new Error(data.error || 'Failed to join room');
+          }
+
+          // Navigate to game screen
+          window.location.href = `/game.html?roomId=${roomId}`;
+        } catch (err) {
+          alert(`❌ ${err.message}`);
+        }
+      };
+
+      window.logout = async function () {
+        localStorage.removeItem('roomrush_auth');
+        window.location.href = '/index.html';
+      };
+
+      // Start
+      init();
+    </script>
+  </body>
+</html>

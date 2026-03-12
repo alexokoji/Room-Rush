@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RoomRush - Cosmetics Shop</title>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+        background: linear-gradient(135deg, #0f1724 0%, #1a2a3a 100%);
+        color: #e6eef8;
+        min-height: 100vh;
+      }
+
+      .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+
+      header {
+        background: rgba(0, 0, 0, 0.4);
+        border-bottom: 1px solid rgba(155, 220, 255, 0.2);
+        padding: 20px 0;
+        margin-bottom: 30px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .header-content { display: flex; justify-content: space-between; align-items: center; width: 100%; }
+      .logo { font-size: 24px; font-weight: 700; color: #9bdcff; }
+      
+      .header-stats {
+        display: flex;
+        gap: 20px;
+        align-items: center;
+      }
+
+      .coin-display {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(255, 215, 0, 0.1);
+        padding: 10px 15px;
+        border-radius: 6px;
+        border: 1px solid rgba(255, 215, 0, 0.3);
+      }
+
+      .coin-display .amount { font-weight: 700; color: #ffd700; font-size: 18px; }
+      .coin-display .label { font-size: 12px; color: #9bdcff; }
+
+      .btn-secondary { padding: 8px 16px; background: rgba(58, 95, 125, 0.3); border: 1px solid rgba(155, 220, 255, 0.3); color: #9bdcff; border-radius: 6px; cursor: pointer; font-size: 13px; }
+      .btn-secondary:hover { background: rgba(58, 95, 125, 0.5); }
+
+      h2 {
+        font-size: 28px;
+        margin-bottom: 20px;
+        background: linear-gradient(135deg, #9bdcff, #6dd5a0);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .shop-section {
+        margin-bottom: 50px;
+      }
+
+      .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid rgba(155, 220, 255, 0.2);
+      }
+
+      .section-title {
+        font-size: 20px;
+        font-weight: 600;
+        color: #9bdcff;
+      }
+
+      .category-badge {
+        font-size: 12px;
+        background: rgba(109, 213, 160, 0.2);
+        color: #6dd5a0;
+        padding: 4px 12px;
+        border-radius: 12px;
+        border: 1px solid rgba(109, 213, 160, 0.5);
+      }
+
+      .cosmetics-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 15px;
+      }
+
+      .cosmetic-card {
+        background: rgba(255, 255, 255, 0.03);
+        border: 2px solid rgba(155, 220, 255, 0.2);
+        border-radius: 12px;
+        padding: 15px;
+        text-align: center;
+        transition: all 0.3s;
+        position: relative;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .cosmetic-card:hover { border-color: rgba(155, 220, 255, 0.6); background: rgba(155, 220, 255, 0.08); transform: translateY(-2px); }
+
+      .cosmetic-card.owned {
+        border-color: rgba(109, 213, 160, 0.5);
+        background: rgba(109, 213, 160, 0.05);
+      }
+
+      .cosmetic-card.equipped {
+        border-color: #ffd700;
+        background: rgba(255, 215, 0, 0.1);
+        box-shadow: 0 0 15px rgba(255, 215, 0, 0.2);
+      }
+
+      .cosmetic-preview {
+        width: 100%;
+        aspect-ratio: 1;
+        background: linear-gradient(135deg, rgba(58, 95, 125, 0.3), rgba(155, 220, 255, 0.1));
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 48px;
+        border: 1px solid rgba(155, 220, 255, 0.2);
+      }
+
+      .cosmetic-name {
+        font-weight: 600;
+        color: #e6eef8;
+        font-size: 14px;
+      }
+
+      .cosmetic-rarity {
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .rarity-common { color: #9bdcff; }
+      .rarity-rare { color: #6dd5a0; }
+      .rarity-epic { color: #a066ff; }
+      .rarity-legendary { color: #ffd700; }
+
+      .cosmetic-price {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        font-weight: 700;
+        color: #ffd700;
+        font-size: 14px;
+      }
+
+      .cosmetic-actions {
+        display: flex;
+        gap: 8px;
+        width: 100%;
+      }
+
+      .btn-action {
+        flex: 1;
+        padding: 8px;
+        background: rgba(58, 95, 125, 0.3);
+        border: 1px solid rgba(155, 220, 255, 0.3);
+        color: #9bdcff;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 12px;
+        font-weight: 600;
+        transition: all 0.2s;
+      }
+
+      .btn-action:hover { background: rgba(58, 95, 125, 0.5); border-color: #9bdcff; }
+      .btn-action.primary { background: linear-gradient(135deg, #3a5f7d, #4a6f8d); border-color: #9bdcff; }
+      .btn-action.primary:hover { opacity: 0.9; }
+      .btn-action.danger { background: rgba(255, 107, 107, 0.2); border-color: rgba(255, 107, 107, 0.5); color: #ff6b6b; }
+      .btn-action.disabled { opacity: 0.5; cursor: not-allowed; }
+
+      .status-badge {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: #6dd5a0;
+        color: #0f1724;
+        padding: 4px 10px;
+        border-radius: 4px;
+        font-size: 11px;
+        font-weight: 700;
+      }
+
+      .status-badge.equipped { background: #ffd700; }
+
+      .empty-state {
+        text-align: center;
+        padding: 40px;
+        color: #9bdcff;
+      }
+
+      .empty-state-icon {
+        font-size: 48px;
+        margin-bottom: 15px;
+        opacity: 0.5;
+      }
+
+      .notification {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: rgba(109, 213, 160, 0.2);
+        border: 1px solid rgba(109, 213, 160, 0.5);
+        color: #6dd5a0;
+        padding: 15px 20px;
+        border-radius: 6px;
+        font-weight: 600;
+        animation: slideIn 0.3s ease-out;
+        z-index: 1000;
+      }
+
+      @keyframes slideIn {
+        from { transform: translateX(400px); opacity: 0; }
+        to { transform: translateX(0); opacity: 1; }
+      }
+
+      .loading { text-align: center; padding: 40px; color: #9bdcff; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="container" style="width: 100%;">
+        <div class="header-content">
+          <div class="logo">🎮 RoomRush</div>
+          <div style="display: flex; gap: 15px; align-items: center;">
+            <div class="coin-display">
+              <span class="amount" id="coinBalance">0</span>
+              <div>
+                <div class="label">💰 Coins</div>
+              </div>
+            </div>
+            <button class="btn-secondary" onclick="goHome()">← Back to Dashboard</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="container">
+      <h2>✨ Cosmetics Shop</h2>
+
+      <!-- Avatar Frames -->
+      <div class="shop-section" id="framesSection">
+        <div class="section-header">
+          <div>
+            <div class="section-title">🖼️ Avatar Frames</div>
+          </div>
+          <div class="category-badge">4 Items</div>
+        </div>
+        <div class="cosmetics-grid" id="framesGrid">
+          <div class="loading">Loading...</div>
+        </div>
+      </div>
+
+      <!-- Titles -->
+      <div class="shop-section" id="titlesSection">
+        <div class="section-header">
+          <div>
+            <div class="section-title">🎖️ Titles</div>
+          </div>
+          <div class="category-badge">4 Items</div>
+        </div>
+        <div class="cosmetics-grid" id="titlesGrid">
+          <div class="loading">Loading...</div>
+        </div>
+      </div>
+
+      <!-- Avatars -->
+      <div class="shop-section" id="avatarsSection">
+        <div class="section-header">
+          <div>
+            <div class="section-title">👤 Avatars</div>
+          </div>
+          <div class="category-badge">5 Items</div>
+        </div>
+        <div class="cosmetics-grid" id="avatarsGrid">
+          <div class="loading">Loading...</div>
+        </div>
+      </div>
+
+      <!-- Emotes -->
+      <div class="shop-section" id="emotesSection">
+        <div class="section-header">
+          <div>
+            <div class="section-title">😄 Emotes</div>
+          </div>
+          <div class="category-badge">3 Items</div>
+        </div>
+        <div class="cosmetics-grid" id="emotesGrid">
+          <div class="loading">Loading...</div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      let authToken = null;
+      let playerId = null;
+      const ownedCosmetics = new Set();
+      const equippedCosmetics = {};
+
+      async function init() {
+        const stored = localStorage.getItem('roomrush_auth');
+        if (!stored) {
+          window.location.href = '/';
+          return;
+        }
+
+        const { token, id } = JSON.parse(stored);
+        authToken = token;
+        playerId = id;
+
+        await loadPlayerCosmetics();
+        await loadAllCosmetics();
+        await loadCoinBalance();
+      }
+
+      async function loadPlayerCosmetics() {
+        try {
+          const res = await fetch(`/api/cosmetics/player/${playerId}`, {
+            headers: { 'Authorization': `Bearer ${authToken}` }
+          });
+          if (!res.ok) return;
+
+          const data = await res.json();
+          data.cosmetics?.forEach(cos => {
+            ownedCosmetics.add(cos.id);
+            if (cos.equipped) {
+              equippedCosmetics[cos.category] = cos.id;
+            }
+          });
+        } catch (err) {
+          console.error('Failed to load player cosmetics:', err);
+        }
+      }
+
+      async function loadAllCosmetics() {
+        try {
+          const res = await fetch('/api/cosmetics', {
+            headers: { 'Authorization': `Bearer ${authToken}` }
+          });
+          if (!res.ok) return;
+
+          const data = await res.json();
+          const categorized = {
+            frame: [],
+            title: [],
+            avatar: [],
+            emote: []
+          };
+
+          data.cosmetics?.forEach(cos => {
+            if (categorized[cos.category]) {
+              categorized[cos.category].push(cos);
+            }
+          });
+
+          renderCategory('frames', categorized.frame, '🖼️');
+          renderCategory('titles', categorized.title, '🎖️');
+          renderCategory('avatars', categorized.avatar, '👤');
+          renderCategory('emotes', categorized.emote, '😄');
+        } catch (err) {
+          console.error('Failed to load cosmetics:', err);
+        }
+      }
+
+      function renderCategory(gridId, cosmetics, iconType) {
+        const grid = document.getElementById(`${gridId}Grid`);
+        if (!cosmetics || cosmetics.length === 0) {
+          grid.innerHTML = '<div class="empty-state" style="grid-column: 1/-1;">No items in this category</div>';
+          return;
+        }
+
+        grid.innerHTML = '';
+        cosmetics.forEach(cos => {
+          const isOwned = ownedCosmetics.has(cos.id);
+          const isEquipped = equippedCosmetics[cos.category] === cos.id;
+
+          const card = document.createElement('div');
+          card.className = 'cosmetic-card';
+          if (isOwned) card.classList.add('owned');
+          if (isEquipped) card.classList.add('equipped');
+
+          const rarity = cos.rarity || 'common';
+          const rarityClass = `rarity-${rarity}`;
+
+          let actionButtons = '';
+          if (isOwned) {
+            const equipLabel = isEquipped ? 'Unequip' : 'Equip';
+            actionButtons = `<button class="btn-action primary" onclick="equipCosmetic('${cos.id}')">${equipLabel}</button>`;
+          } else {
+            const btnDisabled = playerCoinBalance < cos.costCoins ? 'disabled' : '';
+            actionButtons = `<button class="btn-action ${btnDisabled}" onclick="buyCosmeticItem('${cos.id}')" ${btnDisabled}>Buy</button>`;
+          }
+
+          card.innerHTML = `
+            ${isEquipped ? '<div class="status-badge equipped">✓ Equipped</div>' : ''}
+            ${isOwned && !isEquipped ? '<div class="status-badge">Owned</div>' : ''}
+            <div class="cosmetic-preview">${cos.icon}</div>
+            <div class="cosmetic-name">${cos.name}</div>
+            <div class="cosmetic-rarity ${rarityClass}">${rarity}</div>
+            ${!isOwned ? `<div class="cosmetic-price">💰 ${cos.costCoins}</div>` : '<div style="font-size: 12px; color: #9bdcff;">Owned</div>'}
+            <div class="cosmetic-actions" style="grid-column: 1/-1;">
+              ${actionButtons}
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+      }
+
+      async function loadCoinBalance() {
+        try {
+          const res = await fetch(`/api/players/${playerId}`, {
+            headers: { 'Authorization': `Bearer ${authToken}` }
+          });
+          if (!res.ok) return;
+
+          const data = await res.json();
+          playerCoinBalance = data.coins || 0;
+          document.getElementById('coinBalance').textContent = playerCoinBalance.toLocaleString();
+        } catch (err) {
+          console.error('Failed to load coin balance:', err);
+        }
+      }
+
+      let playerCoinBalance = 0;
+
+      async function buyCosmeticItem(cosmeticId) {
+        try {
+          const res = await fetch(`/api/cosmetics/buy/${cosmeticId}`, {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${authToken}` }
+          });
+
+          if (res.ok) {
+            showNotification('✓ Cosmetic purchase successful!');
+            ownedCosmetics.add(cosmeticId);
+            await loadCoinBalance();
+            await loadAllCosmetics();
+          } else {
+            const data = await res.json();
+            showNotification('✗ ' + (data.error || 'Purchase failed'), true);
+          }
+        } catch (err) {
+          showNotification('✗ Error: ' + err.message, true);
+        }
+      }
+
+      async function equipCosmetic(cosmeticId) {
+        try {
+          const res = await fetch(`/api/cosmetics/equip/${cosmeticId}`, {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${authToken}` }
+          });
+
+          if (res.ok) {
+            showNotification('✓ Cosmetic equipped!');
+            await loadPlayerCosmetics();
+            await loadAllCosmetics();
+          } else {
+            const data = await res.json();
+            showNotification('✗ ' + (data.error || 'Failed to equip'), true);
+          }
+        } catch (err) {
+          showNotification('✗ Error: ' + err.message, true);
+        }
+      }
+
+      function showNotification(message, isError = false) {
+        const notif = document.createElement('div');
+        notif.className = 'notification';
+        if (isError) notif.style.background = 'rgba(255, 107, 107, 0.2)';
+        if (isError) notif.style.borderColor = 'rgba(255, 107, 107, 0.5)';
+        if (isError) notif.style.color = '#ff6b6b';
+        notif.textContent = message;
+        document.body.appendChild(notif);
+        setTimeout(() => notif.remove(), 3000);
+      }
+
+      function goHome() {
+        window.location.href = '/';
+      }
+
+      init();
+    </script>
+  </body>
+</html>

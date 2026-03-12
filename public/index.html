@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>RoomRush - Multiplayer Gaming</title>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+        background: linear-gradient(135deg, #0f1724 0%, #1a2a3a 100%);
+        color: #e6eef8;
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+
+      .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+
+      header {
+        background: rgba(0, 0, 0, 0.4);
+        border-bottom: 1px solid rgba(155, 220, 255, 0.2);
+        padding: 20px 0;
+        margin-bottom: 40px;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+      }
+
+      header .container { display: flex; justify-content: space-between; align-items: center; }
+      
+      .logo {
+        font-size: 28px;
+        font-weight: 700;
+        background: linear-gradient(135deg, #9bdcff, #6dd5a0);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .nav-right { display: flex; gap: 15px; align-items: center; }
+      .user-welcome { font-size: 14px; color: #9bdcff; }
+      .btn-logout {
+        padding: 8px 16px;
+        background: rgba(255, 107, 107, 0.2);
+        border: 1px solid rgba(255, 107, 107, 0.5);
+        color: #ff6b6b;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 13px;
+        transition: all 0.2s;
+      }
+      .btn-logout:hover { background: rgba(255, 107, 107, 0.3); border-color: #ff6b6b; }
+
+      /* Auth Screen */
+      .screen { display: none !important; }
+      .screen.active { display: block !important; animation: fadeIn 0.3s; }
+      @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+      .auth-screen.active {
+        display: flex !important;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+      }
+
+      .auth-card {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(155, 220, 255, 0.3);
+        border-radius: 12px;
+        padding: 40px;
+        width: 100%;
+        max-width: 400px;
+        backdrop-filter: blur(10px);
+      }
+
+      .auth-card h1 { font-size: 32px; margin-bottom: 10px; }
+      .auth-card p { color: #9bdcff; margin-bottom: 30px; font-size: 14px; }
+
+      input[type="text"] {
+        width: 100%;
+        padding: 12px;
+        background: rgba(26, 42, 58, 0.8);
+        border: 1px solid rgba(155, 220, 255, 0.3);
+        color: #e6eef8;
+        border-radius: 6px;
+        margin-bottom: 12px;
+        font-size: 14px;
+        transition: border-color 0.2s;
+      }
+      input[type="text"]:focus { outline: none; border-color: #9bdcff; background: rgba(26, 42, 58, 0.95); }
+
+      .btn-primary {
+        width: 100%;
+        padding: 12px;
+        background: linear-gradient(135deg, #3a5f7d, #4a6f8d);
+        border: none;
+        color: #e6eef8;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 600;
+        transition: opacity 0.2s;
+      }
+      .btn-primary:hover { opacity: 0.9; }
+      .btn-primary:active { opacity: 0.8; }
+
+      .status { margin-top: 12px; padding: 12px; border-radius: 6px; font-size: 13px; }
+      .status.error { background: rgba(255, 107, 107, 0.15); color: #ff6b6b; }
+      .status.success { background: rgba(109, 213, 160, 0.15); color: #6dd5a0; }
+      .status.info { background: rgba(155, 220, 255, 0.15); color: #9bdcff; }
+
+      /* Dashboard */
+      .dashboard { display: none; }
+      .dashboard.active { display: block; }
+
+      .hero {
+        background: linear-gradient(135deg, rgba(58, 95, 125, 0.3) 0%, rgba(109, 213, 160, 0.1) 100%);
+        border: 1px solid rgba(155, 220, 255, 0.2);
+        border-radius: 12px;
+        padding: 40px;
+        margin-bottom: 40px;
+        text-align: center;
+      }
+
+      .hero h2 { font-size: 36px; margin-bottom: 10px; background: linear-gradient(135deg, #9bdcff, #6dd5a0); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+      .hero p { color: #9bdcff; margin-bottom: 20px; }
+
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 15px;
+        margin-top: 20px;
+      }
+
+      .stat-card {
+        background: rgba(26, 42, 58, 0.5);
+        border: 1px solid rgba(155, 220, 255, 0.2);
+        border-radius: 8px;
+        padding: 15px;
+        text-align: center;
+      }
+
+      .stat-value { font-size: 28px; font-weight: 700; color: #9bdcff; }
+      .stat-label { font-size: 12px; color: #9bdcff; opacity: 0.7; margin-top: 5px; }
+
+      /* Quick Navigation */
+      .nav-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        margin-top: 40px;
+      }
+
+      .nav-card {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(155, 220, 255, 0.2);
+        border-radius: 8px;
+        padding: 20px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .nav-card::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: linear-gradient(45deg, transparent, rgba(155, 220, 255, 0.1), transparent);
+        transform: rotate(45deg);
+        animation: shimmer 3s infinite;
+      }
+
+      @keyframes shimmer {
+        0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+        100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+      }
+
+      .nav-card:hover { border-color: #9bdcff; background: rgba(155, 220, 255, 0.1); transform: translateY(-2px); }
+
+      .nav-card-content { position: relative; z-index: 1; }
+      .nav-card-icon { font-size: 32px; margin-bottom: 10px; }
+      .nav-card h3 { font-size: 16px; font-weight: 600; color: #e6eef8; }
+      .nav-card p { font-size: 12px; color: #9bdcff; opacity: 0.7; margin-top: 5px; }
+
+      /* Actions */
+      .action-bar {
+        display: flex;
+        gap: 10px;
+        margin-top: 20px;
+        flex-wrap: wrap;
+      }
+
+      .btn-action {
+        flex: 1;
+        min-width: 150px;
+        padding: 12px 20px;
+        background: rgba(58, 95, 125, 0.3);
+        border: 1px solid rgba(155, 220, 255, 0.3);
+        color: #9bdcff;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 600;
+        transition: all 0.2s;
+      }
+
+      .btn-action:hover { background: rgba(58, 95, 125, 0.5); border-color: #9bdcff; }
+      .btn-action.primary { background: linear-gradient(135deg, #3a5f7d, #4a6f8d); border-color: #9bdcff; }
+      .btn-action.primary:hover { opacity: 0.9; }
+    </style>
+  </head>
+  <body>
+    <!-- Auth Screen -->
+    <div class="screen auth-screen active" id="authScreen">
+      <div class="auth-card">
+        <h1>🎮 RoomRush</h1>
+        <p>Join the multiplayer gaming revolution</p>
+        <input type="text" id="nickname" placeholder="Enter your nickname" value="TestPlayer">
+        <button class="btn-primary" onclick="joinGame()">Join Now</button>
+        <div id="authStatus" class="status" style="display:none"></div>
+      </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div class="screen dashboard" id="dashboard">
+      <header>
+        <div class="container">
+          <div class="logo">🎮 RoomRush</div>
+          <div class="nav-right">
+            <div class="user-welcome">Welcome, <span id="playerNick">Player</span>!</div>
+            <button class="btn-logout" onclick="logout()">Logout</button>
+          </div>
+        </div>
+      </header>
+
+      <div class="container">
+        <div class="hero">
+          <h2>Ready to Play?</h2>
+          <p id="playerStats">Loading stats...</p>
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-value" id="statWins">0</div>
+              <div class="stat-label">Wins</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value" id="statMatches">0</div>
+              <div class="stat-label">Matches</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value" id="statCoins">0</div>
+              <div class="stat-label">Coins</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value" id="statLevel">1</div>
+              <div class="stat-label">Level</div>
+            </div>
+          </div>
+          <div class="action-bar">
+            <button class="btn-action primary" onclick="goToLobby()">▶️ Play Now</button>
+            <button class="btn-action" onclick="viewProfile()">👤 Profile</button>
+            <button class="btn-action" onclick="viewLeaderboard()">🏆 Rankings</button>
+            <button class="btn-action" onclick="viewCosmetics()">✨ Cosmetics</button>
+          </div>
+        </div>
+
+        <div style="margin-bottom: 40px;">
+          <h3 style="margin-bottom: 20px; color: #9bdcff; font-size: 18px;">Quick Access</h3>
+          <div class="nav-grid">
+            <div class="nav-card" onclick="goToLobby()">
+              <div class="nav-card-content">
+                <div class="nav-card-icon">🎮</div>
+                <h3>Play Games</h3>
+                <p>Join or create a room</p>
+              </div>
+            </div>
+            <div class="nav-card" onclick="viewLeaderboard()">
+              <div class="nav-card-content">
+                <div class="nav-card-icon">🏆</div>
+                <h3>Leaderboards</h3>
+                <p>Check global rankings</p>
+              </div>
+            </div>
+            <div class="nav-card" onclick="viewProfile()">
+              <div class="nav-card-content">
+                <div class="nav-card-icon">👤</div>
+                <h3>Your Profile</h3>
+                <p>See your achievements</p>
+              </div>
+            </div>
+            <div class="nav-card" onclick="viewCosmetics()">
+              <div class="nav-card-content">
+                <div class="nav-card-icon">✨</div>
+                <h3>Cosmetics Shop</h3>
+                <p>Customize your avatar</p>
+              </div>
+            </div>
+            <div class="nav-card" onclick="viewAchievements()">
+              <div class="nav-card-content">
+                <div class="nav-card-icon">🎖️</div>
+                <h3>Achievements</h3>
+                <p>Unlock special badges</p>
+              </div>
+            </div>
+            <div class="nav-card" onclick="viewStats()">
+              <div class="nav-card-content">
+                <div class="nav-card-icon">📊</div>
+                <h3>Statistics</h3>
+                <p>View your game stats</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      let authToken = null;
+      let playerId = null;
+      let playerData = null;
+
+      // Initialize
+      const stored = localStorage.getItem('roomrush_auth');
+      if (stored) {
+        const { token, id } = JSON.parse(stored);
+        authToken = token;
+        playerId = id;
+        showDashboard();
+        loadPlayerStats();
+      }
+
+      async function joinGame() {
+        const nickname = document.getElementById('nickname').value.trim();
+        const status = document.getElementById('authStatus');
+        status.style.display = 'block';
+
+        if (!nickname) {
+          status.className = 'status error';
+          status.textContent = '❌ Please enter a nickname';
+          return;
+        }
+
+        status.className = 'status info';
+        status.textContent = '🔄 Joining...';
+
+        try {
+          const res = await fetch('/api/auth/join', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ nickname })
+          });
+
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'Join failed');
+
+          authToken = data.token;
+          playerId = data.player._id;
+          playerData = data.player;
+
+          localStorage.setItem('roomrush_auth', JSON.stringify({ token: authToken, id: playerId }));
+
+          status.className = 'status success';
+          status.textContent = `✅ Welcome, ${data.player.nickname}!`;
+          
+          setTimeout(() => showDashboard(), 500);
+        } catch (err) {
+          status.className = 'status error';
+          status.textContent = '❌ ' + err.message;
+        }
+      }
+
+      function logout() {
+        authToken = null;
+        playerId = null;
+        playerData = null;
+        localStorage.removeItem('roomrush_auth');
+        document.getElementById('nickname').value = '';
+        document.getElementById('authStatus').style.display = 'none';
+        showAuth();
+      }
+
+      function showAuth() {
+        document.getElementById('authScreen').classList.add('active');
+        document.getElementById('dashboard').classList.remove('active');
+      }
+
+      function showDashboard() {
+        document.getElementById('authScreen').classList.remove('active');
+        document.getElementById('dashboard').classList.add('active');
+        if (playerData) {
+          document.getElementById('playerNick').textContent = playerData.nickname;
+        }
+      }
+
+      async function loadPlayerStats() {
+        if (!authToken || !playerId) return;
+        
+        try {
+          const res = await fetch(`/api/players/${playerId}`, {
+            headers: { 'Authorization': `Bearer ${authToken}` }
+          });
+          
+          if (res.ok) {
+            playerData = await res.json();
+            document.getElementById('playerNick').textContent = playerData.nickname;
+            document.getElementById('statWins').textContent = playerData.stats?.wins || 0;
+            document.getElementById('statMatches').textContent = playerData.stats?.matchesPlayed || 0;
+            document.getElementById('statCoins').textContent = (playerData.coins || 0).toLocaleString();
+            document.getElementById('statLevel').textContent = playerData.level || 1;
+          }
+        } catch (err) {
+          console.error('Failed to load player stats:', err);
+        }
+      }
+
+      function goToLobby() {
+        if (!authToken) {
+          alert('Please join first');
+          return;
+        }
+        localStorage.setItem('roomrush_auth', JSON.stringify({ token: authToken, id: playerId }));
+        window.location.href = '/lobby.html';
+      }
+
+      function viewProfile() {
+        if (!authToken) {
+          alert('Please join first');
+          return;
+        }
+        window.location.href = '/profile.html';
+      }
+
+      function viewLeaderboard() {
+        if (!authToken) {
+          alert('Please join first');
+          return;
+        }
+        window.location.href = '/leaderboard.html';
+      }
+
+      function viewCosmetics() {
+        if (!authToken) {
+          alert('Please join first');
+          return;
+        }
+        window.location.href = '/cosmetics.html';
+      }
+
+      function viewAchievements() {
+        if (!authToken) {
+          alert('Please join first');
+          return;
+        }
+        window.location.href = '/achievements.html';
+      }
+
+      function viewStats() {
+        if (!authToken) {
+          alert('Please join first');
+          return;
+        }
+        window.location.href = '/stats.html';
+      }
+
+      // Allow Enter key for joining
+      document.addEventListener('DOMContentLoaded', () => {
+        const input = document.getElementById('nickname');
+        if (input) {
+          input.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') joinGame();
+          });
+        }
+        loadPlayerStats();
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RoomRush - Leaderboards</title>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+        background: linear-gradient(135deg, #0f1724 0%, #1a2a3a 100%);
+        color: #e6eef8;
+        min-height: 100vh;
+      }
+
+      .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+
+      header {
+        background: rgba(0, 0, 0, 0.4);
+        border-bottom: 1px solid rgba(155, 220, 255, 0.2);
+        padding: 20px 0;
+        margin-bottom: 30px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .header-content { display: flex; justify-content: space-between; align-items: center; width: 100%; }
+      .logo { font-size: 24px; font-weight: 700; color: #9bdcff; }
+      .btn-secondary { padding: 8px 16px; background: rgba(58, 95, 125, 0.3); border: 1px solid rgba(155, 220, 255, 0.3); color: #9bdcff; border-radius: 6px; cursor: pointer; font-size: 13px; }
+      .btn-secondary:hover { background: rgba(58, 95, 125, 0.5); }
+
+      h2 {
+        font-size: 28px;
+        margin-bottom: 20px;
+        background: linear-gradient(135deg, #9bdcff, #6dd5a0);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .controls {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+
+      .control-group {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+
+      .control-label {
+        font-size: 13px;
+        color: #9bdcff;
+        font-weight: 600;
+      }
+
+      select {
+        padding: 8px 12px;
+        background: rgba(26, 42, 58, 0.8);
+        border: 1px solid rgba(155, 220, 255, 0.3);
+        color: #e6eef8;
+        border-radius: 6px;
+        font-size: 13px;
+        cursor: pointer;
+      }
+
+      select:focus { outline: none; border-color: #9bdcff; }
+
+      .leaderboard {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(155, 220, 255, 0.2);
+        border-radius: 8px;
+        overflow: hidden;
+      }
+
+      .leaderboard-header {
+        display: grid;
+        grid-template-columns: 60px 1fr 120px 120px 100px;
+        gap: 15px;
+        padding: 15px 20px;
+        background: rgba(58, 95, 125, 0.3);
+        border-bottom: 1px solid rgba(155, 220, 255, 0.2);
+        font-weight: 600;
+        font-size: 12px;
+        color: #9bdcff;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .leaderboard-row {
+        display: grid;
+        grid-template-columns: 60px 1fr 120px 120px 100px;
+        gap: 15px;
+        padding: 15px 20px;
+        border-bottom: 1px solid rgba(155, 220, 255, 0.1);
+        align-items: center;
+        transition: all 0.2s;
+      }
+
+      .leaderboard-row:hover { background: rgba(155, 220, 255, 0.05); }
+
+      .rank {
+        font-weight: 700;
+        font-size: 18px;
+        color: #9bdcff;
+        text-align: center;
+      }
+
+      .rank-1 { color: #ffd700; font-size: 20px; }
+      .rank-2 { color: #c0c0c0; font-size: 20px; }
+      .rank-3 { color: #cd7f32; font-size: 20px; }
+
+      .player-name {
+        color: #e6eef8;
+        font-weight: 600;
+      }
+
+      .stat-cell {
+        text-align: center;
+        color: #9bdcff;
+        font-size: 13px;
+      }
+
+      .stat-cell.highlight {
+        color: #6dd5a0;
+        font-weight: 600;
+      }
+
+      .tabs {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 30px;
+        overflow-x: auto;
+        padding-bottom: 15px;
+        border-bottom: 1px solid rgba(155, 220, 255, 0.2);
+      }
+
+      .tab-button {
+        padding: 10px 20px;
+        background: transparent;
+        border: none;
+        border-bottom: 2px solid transparent;
+        color: #9bdcff;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 600;
+        white-space: nowrap;
+        transition: all 0.2s;
+      }
+
+      .tab-button:hover { color: #e6eef8; }
+      .tab-button.active {
+        color: #6dd5a0;
+        border-bottom-color: #6dd5a0;
+      }
+
+      .tab-content { display: none; }
+      .tab-content.active { display: block; }
+
+      .loading {
+        text-align: center;
+        padding: 40px;
+        color: #9bdcff;
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 40px;
+        color: #9bdcff;
+      }
+
+      .period-filter {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .period-btn {
+        padding: 6px 12px;
+        background: rgba(58, 95, 125, 0.3);
+        border: 1px solid rgba(155, 220, 255, 0.3);
+        color: #9bdcff;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 12px;
+        transition: all 0.2s;
+      }
+
+      .period-btn:hover { background: rgba(58, 95, 125, 0.5); }
+      .period-btn.active {
+        background: linear-gradient(135deg, #3a5f7d, #4a6f8d);
+        border-color: #9bdcff;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="container" style="width: 100%;">
+        <div class="header-content">
+          <div class="logo">🎮 RoomRush</div>
+          <button class="btn-secondary" onclick="goHome()">← Back to Dashboard</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="container">
+      <h2>🏆 Leaderboards</h2>
+
+      <!-- Global Leaderboard Section -->
+      <div>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+          <h3 style="color: #9bdcff; font-size: 18px;">Global Rankings</h3>
+          <div class="period-filter">
+            <button class="period-btn active" onclick="changePeriod('day')">Today</button>
+            <button class="period-btn" onclick="changePeriod('week')">This Week</button>
+            <button class="period-btn" onclick="changePeriod('month')">This Month</button>
+            <button class="period-btn" onclick="changePeriod('all')">All Time</button>
+          </div>
+        </div>
+
+        <div class="leaderboard">
+          <div class="leaderboard-header">
+            <div>Rank</div>
+            <div>Player</div>
+            <div>Wins</div>
+            <div>Matches</div>
+            <div>Win Rate</div>
+          </div>
+          <div id="globalLeaderboardBody">
+            <div class="loading">Loading...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Per-Game Leaderboards -->
+      <div style="margin-top: 50px;">
+        <h3 style="color: #9bdcff; font-size: 18px; margin-bottom: 20px;">Game-Specific Rankings</h3>
+
+        <div class="controls">
+          <div class="control-group">
+            <label class="control-label">Select Game:</label>
+            <select id="gameSelect" onchange="loadGameLeaderboard()">
+              <option value="">Loading games...</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="leaderboard">
+          <div class="leaderboard-header">
+            <div>Rank</div>
+            <div>Player</div>
+            <div>Wins</div>
+            <div>Matches</div>
+            <div>Avg Score</div>
+          </div>
+          <div id="gameLeaderboardBody">
+            <div class="loading">Select a game to view rankings</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      let authToken = null;
+      let playerId = null;
+      let currentPeriod = 'day';
+      let availableGames = [];
+
+      async function init() {
+        const stored = localStorage.getItem('roomrush_auth');
+        if (!stored) {
+          window.location.href = '/';
+          return;
+        }
+
+        const { token, id } = JSON.parse(stored);
+        authToken = token;
+        playerId = id;
+
+        await loadGames();
+        await loadGlobalLeaderboard();
+      }
+
+      async function loadGames() {
+        try {
+          const res = await fetch('/api/rooms/games');
+          if (!res.ok) return;
+          const data = await res.json();
+          availableGames = data.games || [];
+
+          const select = document.getElementById('gameSelect');
+          select.innerHTML = '<option value="">Select a game...</option>';
+          availableGames.forEach(game => {
+            const option = document.createElement('option');
+            option.value = game;
+            option.textContent = game;
+            select.appendChild(option);
+          });
+        } catch (err) {
+          console.error('Failed to load games:', err);
+        }
+      }
+
+      async function loadGlobalLeaderboard() {
+        try {
+          const url = new URL('/api/leaderboards/global', window.location.origin);
+          url.searchParams.append('period', currentPeriod);
+          url.searchParams.append('limit', 50);
+
+          const res = await fetch(url, {
+            headers: { 'Authorization': `Bearer ${authToken}` }
+          });
+          if (!res.ok) return;
+
+          const data = await res.json();
+          const body = document.getElementById('globalLeaderboardBody');
+          body.innerHTML = '';
+
+          if (!data.leaderboard || data.leaderboard.length === 0) {
+            body.innerHTML = '<div class="empty-state" style="grid-column: 1/-1;">No ranking data available</div>';
+            return;
+          }
+
+          data.leaderboard.forEach((entry, idx) => {
+            const row = document.createElement('div');
+            row.className = 'leaderboard-row';
+
+            let rankClass = '';
+            let rankDisplay = idx + 1;
+            if (idx === 0) { rankClass = 'rank-1'; rankDisplay = '🥇'; }
+            else if (idx === 1) { rankClass = 'rank-2'; rankDisplay = '🥈'; }
+            else if (idx === 2) { rankClass = 'rank-3'; rankDisplay = '🥉'; }
+
+            const matches = entry.matchesPlayed || 1;
+            const winRate = entry.wins >= 0 ? Math.round((entry.wins / matches) * 100) : 0;
+
+            row.innerHTML = `
+              <div class="rank ${rankClass}">${rankDisplay}</div>
+              <div class="player-name">${entry.nickname}</div>
+              <div class="stat-cell highlight">${entry.wins || 0}</div>
+              <div class="stat-cell">${matches}</div>
+              <div class="stat-cell">${winRate}%</div>
+            `;
+            body.appendChild(row);
+          });
+        } catch (err) {
+          console.error('Failed to load global leaderboard:', err);
+        }
+      }
+
+      async function loadGameLeaderboard() {
+        const gameSelect = document.getElementById('gameSelect');
+        const selectedGame = gameSelect.value;
+        const body = document.getElementById('gameLeaderboardBody');
+
+        if (!selectedGame) {
+          body.innerHTML = '<div class="loading">Select a game first</div>';
+          return;
+        }
+
+        body.innerHTML = '<div class="loading">Loading...</div>';
+
+        try {
+          const res = await fetch(`/api/leaderboards/games/${encodeURIComponent(selectedGame)}`, {
+            headers: { 'Authorization': `Bearer ${authToken}` }
+          });
+          if (!res.ok) return;
+
+          const data = await res.json();
+          body.innerHTML = '';
+
+          if (!data.leaderboard || data.leaderboard.length === 0) {
+            body.innerHTML = '<div class="empty-state" style="grid-column: 1/-1;">No ranking data for this game</div>';
+            return;
+          }
+
+          data.leaderboard.forEach((entry, idx) => {
+            const row = document.createElement('div');
+            row.className = 'leaderboard-row';
+
+            let rankClass = '';
+            let rankDisplay = idx + 1;
+            if (idx === 0) { rankClass = 'rank-1'; rankDisplay = '🥇'; }
+            else if (idx === 1) { rankClass = 'rank-2'; rankDisplay = '🥈'; }
+            else if (idx === 2) { rankClass = 'rank-3'; rankDisplay = '🥉'; }
+
+            const matches = entry.matchesPlayed || 1;
+            const avgScore = entry.avgScore || 0;
+
+            row.innerHTML = `
+              <div class="rank ${rankClass}">${rankDisplay}</div>
+              <div class="player-name">${entry.nickname}</div>
+              <div class="stat-cell highlight">${entry.wins || 0}</div>
+              <div class="stat-cell">${matches}</div>
+              <div class="stat-cell">${avgScore.toFixed(1)}</div>
+            `;
+            body.appendChild(row);
+          });
+        } catch (err) {
+          console.error('Failed to load game leaderboard:', err);
+          body.innerHTML = '<div class="empty-state" style="grid-column: 1/-1;">Error loading data</div>';
+        }
+      }
+
+      function changePeriod(period) {
+        currentPeriod = period;
+
+        document.querySelectorAll('.period-btn').forEach(btn => btn.classList.remove('active'));
+        event.target.classList.add('active');
+
+        loadGlobalLeaderboard();
+      }
+
+      function goHome() {
+        window.location.href = '/';
+      }
+
+      init();
+    </script>
+  </body>
+</html>

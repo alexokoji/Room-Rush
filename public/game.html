@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RoomRush - Game Room</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #0f1724 0%, #1a2a3a 100%);
+      color: #e6eef8;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 700px;
+      width: 100%;
+      background: rgba(26, 42, 58, 0.9);
+      border: 1px solid rgba(155, 220, 255, 0.3);
+      border-radius: 12px;
+      padding: 40px;
+    }
+
+    h1 { 
+      font-size: 32px; 
+      margin-bottom: 10px; 
+      color: #9bdcff;
+      text-align: center;
+    }
+
+    .subtitle { 
+      text-align: center;
+      color: #aaa; 
+      margin-bottom: 30px;
+      font-size: 14px;
+    }
+
+    .room-info {
+      background: rgba(0, 0, 0, 0.3);
+      padding: 25px;
+      border-radius: 8px;
+      margin-bottom: 25px;
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(155, 220, 255, 0.1);
+      font-size: 15px;
+    }
+
+    .info-row:last-child { border-bottom: none; }
+    
+    .info-label { 
+      color: #9bdcff; 
+      font-weight: 600;
+    }
+    
+    .info-value { 
+      color: #6dd5a0;
+      font-weight: 500;
+    }
+
+    .section-title {
+      color: #9bdcff;
+      font-weight: 600;
+      margin-top: 20px;
+      margin-bottom: 15px;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .players-list {
+      background: rgba(0, 0, 0, 0.2);
+      padding: 15px;
+      border-radius: 6px;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    .player-item {
+      padding: 12px;
+      margin-bottom: 8px;
+      background: rgba(0, 0, 0, 0.3);
+      border-left: 3px solid #6dd5a0;
+      border-radius: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+    }
+
+    .player-name { color: #e6eef8; font-weight: 500; }
+    .player-status { color: #6dd5a0; font-size: 12px; }
+
+    .status { 
+      padding: 15px; 
+      margin: 20px 0; 
+      border-radius: 6px; 
+      font-size: 14px;
+      text-align: center;
+    }
+
+    .status-error { 
+      background: rgba(255, 107, 107, 0.15); 
+      color: #ff6b6b; 
+      border: 1px solid rgba(255, 107, 107, 0.3);
+    }
+
+    .status-success { 
+      background: rgba(109, 213, 160, 0.15); 
+      color: #6dd5a0;
+      border: 1px solid rgba(109, 213, 160, 0.3);
+    }
+
+    .status-info { 
+      background: rgba(155, 220, 255, 0.15); 
+      color: #9bdcff;
+      border: 1px solid rgba(155, 220, 255, 0.3);
+    }
+
+    .buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: 25px;
+    }
+
+    button {
+      flex: 1;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #3a5f7d, #4a6f8d);
+      color: #e6eef8;
+    }
+
+    .btn-primary:hover { 
+      opacity: 0.9;
+      box-shadow: 0 0 15px rgba(155, 220, 255, 0.3);
+    }
+
+    .btn-primary:disabled { 
+      opacity: 0.5; 
+      cursor: not-allowed; 
+    }
+
+    .btn-secondary {
+      background: rgba(58, 95, 125, 0.3);
+      border: 1px solid rgba(155, 220, 255, 0.3);
+      color: #9bdcff;
+    }
+
+    .btn-secondary:hover { 
+      background: rgba(58, 95, 125, 0.5);
+      border-color: #9bdcff;
+    }
+
+    .loading { 
+      text-align: center; 
+      color: #9bdcff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(155, 220, 255, 0.3);
+      border-top-color: #9bdcff;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin { 
+      to { transform: rotate(360deg); } 
+    }
+
+    .empty-message {
+      text-align: center;
+      color: #6a7a8a;
+      padding: 20px;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎮 Game Room</h1>
+    <div class="subtitle">Waiting for players...</div>
+    <div id="content">
+      <div class="loading">
+        <span class="spinner"></span>
+        <span>Loading room...</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Get auth and room from URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const roomId = urlParams.get('roomId');
+
+    let authData = null;
+    let currentRoom = null;
+    
+    try {
+      const stored = localStorage.getItem('roomrush_auth');
+      if (stored) {
+        authData = JSON.parse(stored);
+      }
+    } catch (err) {
+      console.error('Failed to parse auth data:', err);
+    }
+
+    // Redirect if missing auth or room
+    if (!authData || !authData.token) {
+      window.location.href = '/index.html';
+    }
+
+    if (!roomId) {
+      window.location.href = '/lobby.html';
+    }
+
+    // Start game function
+    async function startGame() {
+      if (!confirm('Start the game now with ' + (currentRoom.players?.length || 0) + ' players?')) {
+        return;
+      }
+
+      try {
+        const res = await fetch(`/api/rooms/${roomId}/start`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${authData.token}`
+          }
+        });
+
+        if (!res.ok) {
+          throw new Error('Failed to start game');
+        }
+
+        const data = await res.json();
+        alert('✅ Game started!');
+        // Game could now show actual gameplay or transition
+        loadRoom();
+      } catch (err) {
+        alert('❌ Error: ' + err.message);
+      }
+    }
+
+    // Fetch and display room data
+    async function loadRoom() {
+      try {
+        const res = await fetch(`/api/rooms/${roomId}`, {
+          headers: { 'Authorization': `Bearer ${authData.token}` }
+        });
+
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+        }
+
+        const data = await res.json();
+        currentRoom = data.room;
+
+        // Players already have nicknames in room data now
+        const playerDetails = (currentRoom.players || []).map(p => ({
+          ...p,
+          nickname: p.nickname || 'Unknown'
+        }));
+
+        // Check if current user is the host
+        const isHost = String(currentRoom.hostId) === String(authData.id);
+        const canStart = isHost && playerDetails.length >= 2;
+
+        // Build HTML
+        let html = `
+          <div class="room-info">
+            <div class="info-row">
+              <span class="info-label">Game:</span>
+              <span class="info-value">${currentRoom.gameName || 'Unknown'}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Room Code:</span>
+              <span class="info-value" style="font-family: monospace;">${currentRoom.code || 'N/A'}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Players:</span>
+              <span class="info-value">${playerDetails.length}/${currentRoom.maxPlayers}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Status:</span>
+              <span class="info-value">${currentRoom.status === 'waiting' ? '⏳ Waiting' : currentRoom.status === 'in_progress' ? '🎮 Playing' : '✓ Finished'}</span>
+            </div>
+          </div>
+
+          <div>
+            <div class="section-title">Players in Room (${playerDetails.length})</div>
+            <div class="players-list">
+              ${playerDetails.length > 0 ? playerDetails.map(p => `
+                <div class="player-item">
+                  <span class="player-name">${p.nickname || 'Unknown'}</span>
+                  <span class="player-status">${p.isReady ? '✓ Ready' : 'Waiting'}</span>
+                </div>
+              `).join('') : '<div class="empty-message">No players in room yet</div>'}
+            </div>
+          </div>
+
+          <div id="status"></div>
+
+          <div class="buttons">
+            ${canStart ? `
+              <button class="btn-primary" onclick="startGame()">🎮 Start Game</button>
+              <button class="btn-secondary" onclick="window.location.href='/lobby.html'">← Back</button>
+            ` : `
+              <button class="btn-secondary" onclick="window.location.href='/lobby.html'">← Back to Lobby</button>
+            `}
+          </div>
+        `;
+
+        document.getElementById('content').innerHTML = html;
+
+        // Show message if room is full
+        if (playerDetails.length >= currentRoom.maxPlayers && currentRoom.status === 'waiting') {
+          const status = document.getElementById('status');
+          status.className = 'status status-info';
+          status.textContent = '🎮 Room is full! Game should start soon...';
+        }
+
+      } catch (err) {
+        console.error('Error loading room:', err);
+        document.getElementById('content').innerHTML = `
+          <div class="status status-error">
+            ❌ Failed to load room: ${err.message}
+          </div>
+          <div class="buttons" style="margin-top: 20px;">
+            <button class="btn-secondary" onclick="window.location.href='/lobby.html'">← Back to Lobby</button>
+          </div>
+        `;
+      }
+    }
+
+    // Load room on page load
+    loadRoom();
+
+    // Auto-refresh room data every 3 seconds
+    setInterval(loadRoom, 3000);
+  </script>
+</body>
+</html>
